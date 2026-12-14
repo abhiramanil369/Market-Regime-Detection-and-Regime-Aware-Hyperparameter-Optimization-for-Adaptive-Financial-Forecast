@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 
-from feature_engineering import (
+from src.detector.feature_engineering import (
     DATE_FORMAT,
     load_dataset,
     check_duplicates,
@@ -9,8 +9,9 @@ from feature_engineering import (
     format_dates,
 )
 
-FEATURE_DIR = Path("dataset/data/feature_engineered")
-DETECTOR_OUTPUT_DIR = Path("dataset/data/detector")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+FEATURE_DIR = PROJECT_ROOT / "data" / "processed" / "feature_engineered"
+DETECTOR_OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "detector"
 DETECTOR_OUTPUT_FILE = "regime_detector_features.csv"
 
 

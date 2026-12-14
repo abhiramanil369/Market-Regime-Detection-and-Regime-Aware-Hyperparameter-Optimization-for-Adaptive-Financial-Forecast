@@ -7,11 +7,15 @@ import os
 # DATASET PATHS
 # ==========================================
 
-NIFTY_PATH = os.path.join("dataset", "raw", "nifty50", "nifty50.csv")
+PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
 
-STOCKS_DIR = os.path.join("dataset", "raw", "stocks")
+NIFTY_PATH = os.path.join(PROJECT_ROOT, "data", "raw", "nifty50", "nifty50.csv")
 
-VIX_PATH = os.path.join("dataset", "raw", "vix", "india_vix.csv")
+STOCKS_DIR = os.path.join(PROJECT_ROOT, "data", "raw", "stocks")
+
+VIX_PATH = os.path.join(PROJECT_ROOT, "data", "raw", "vix", "india_vix.csv")
 
 
 # ==========================================

@@ -1,13 +1,13 @@
 import argparse
 import os
 
-from src.data_loading import (
+from src.pipeline.data_loading import (
     load_nifty,
     load_individual_stocks,
     load_vix,
 )
 
-from src.data_cleaning import (
+from src.pipeline.data_cleaning import (
     clean_nifty,
     clean_stocks,
     clean_vix,
@@ -24,7 +24,8 @@ def main(selected_datasets=None):
     if selected_datasets is None:
         selected_datasets = ["nifty", "stocks", "vix"]
 
-    output_dir = os.path.join("dataset", "data", "cleaned")
+    project_root = os.path.dirname(os.path.abspath(__file__))
+    output_dir = os.path.join(project_root, "data", "processed", "cleaned")
     os.makedirs(output_dir, exist_ok=True)
 
     cleaned = {}

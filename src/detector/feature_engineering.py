@@ -3,11 +3,13 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 # Input directory: cleaned datasets
-INPUT_DIR = Path("dataset/data/cleaned")
+INPUT_DIR = PROJECT_ROOT / "data" / "processed" / "cleaned"
 
 # Output directory: feature-engineered datasets
-OUTPUT_DIR = Path("dataset/data/feature_engineered")
+OUTPUT_DIR = PROJECT_ROOT / "data" / "processed" / "feature_engineered"
 
 # Automatically create output directory
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

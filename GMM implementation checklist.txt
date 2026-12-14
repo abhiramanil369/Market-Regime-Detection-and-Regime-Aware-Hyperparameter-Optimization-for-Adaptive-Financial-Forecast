@@ -1,0 +1,21 @@
+GMM implementation checklist
+Implementation progress
+14/15
+
+
+
+[x] Separate Date and numerical features
+[x] Check missing values, duplicates and invalid values
+[x] Perform descriptive statistical analysis
+[ ] Plot distributions and feature correlations
+[x] Chronologically split the observations
+[x] Fit StandardScaler on training observations
+[x] Transform training, validation and test data
+[x] Compare GMM components K = 2, 3, 4, 5
+[x] Select the appropriate number of components
+[x] Train the final GMM
+[x] Generate posterior probabilities and regime labels
+[x] Interpret and name the clusters
+[x] Evaluate cluster quality and temporal stability
+[x] Generate Market_Regime_Output.csv
+[x] Join regime labels with individual stock data
