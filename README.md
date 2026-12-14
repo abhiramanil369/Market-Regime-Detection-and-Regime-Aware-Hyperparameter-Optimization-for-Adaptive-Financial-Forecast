@@ -16,9 +16,10 @@ This project explores **regime-aware adaptive machine learning** for financial f
 ## Research Gap
 
 While substantial progress has been made in both financial regime detection and machine learning forecasting independently, effectively bridging the two remains an open challenge:
-* **Static Configurations:** Conventional ML pipelines rely on fixed model architectures and global hyperparameter optimization, failing to account for the shifting predictive demands of different market states.
-* **Underutilized Regime Signals:** Existing regime detection methods identify behavioral shifts in markets, yet their direct application in dynamically guiding model selection and parameter tuning is underexplored.
-* **Transition Vulnerability:** Significant performance deterioration occurs during regime transitions and periods of concept drift, underscoring the need for responsive, self-adapting frameworks.
+
+- **Static Configurations:** Conventional ML pipelines rely on fixed model architectures and global hyperparameter optimization, failing to account for the shifting predictive demands of different market states.
+- **Underutilized Regime Signals:** Existing regime detection methods identify behavioral shifts in markets, yet their direct application in dynamically guiding model selection and parameter tuning is underexplored.
+- **Transition Vulnerability:** Significant performance deterioration occurs during regime transitions and periods of concept drift, underscoring the need for responsive, self-adapting frameworks.
 
 ---
 
@@ -37,23 +38,25 @@ While substantial progress has been made in both financial regime detection and 
 The proposed framework operates as a closed-loop adaptive pipeline featuring a periodic optimization feedback mechanism:
 
 ```text
-                ┌───────────────────────────────────────┐
-                │    Periodic Optimization Mechanism    │
-                ▼                                       │
-┌───────────────┐       ┌───────────────┐       ┌───────────────┐
-│   Detector    │──────▶│   Optimizer   │──────▶│   Predictor   │
-└───────────────┘       └───────────────┘       └───────────────┘
+                               ┌──────────────────────────┐
+                              Periodic Optimization Mechanism
+                               │                          │
+                               ▼                          │
+┌───────────────┐         ┌───────────────┐        ┌───────────────┐
+│   Detector    │──────▶ │   Optimizer    │──────▶│   Predictor   │
+└───────────────┘         └───────────────┘        └───────────────┘
 ```
 
 ### Core Components
-* **Detector:** Monitors incoming market data, statistical properties, and indicators to identify the current market regime and flag regime transitions or concept drift.
-* **Optimizer:** Receives regime state signals from the Detector and dynamically tunes hyperparameters or selects appropriate model configurations tailored to the active regime.
-* **Predictor:** Executes financial forecasting tasks using the regime-optimized model configuration.
-* **Periodic Optimization Mechanism:** A feedback loop from the Predictor back to the Optimizer that triggers re-optimization cycles based on periodic intervals or performance shifts.
+
+- **Detector:** Monitors incoming market data, statistical properties, and indicators to identify the current market regime and flag regime transitions or concept drift.
+- **Optimizer:** Receives regime state signals from the Detector and dynamically tunes hyperparameters or selects appropriate model configurations tailored to the active regime.
+- **Predictor:** Executes financial forecasting tasks using the regime-optimized model configuration.
+- **Periodic Optimization Mechanism:** A feedback loop from the Predictor back to the Optimizer that triggers re-optimization cycles based on periodic intervals or performance shifts.
 
 ---
 
-## Repository Structure *(Proposed)*
+## Repository Structure _(Proposed)_
 
 ```text
 ├── data/                   # Raw and processed financial market datasets
@@ -73,6 +76,7 @@ The proposed framework operates as a closed-loop adaptive pipeline featuring a p
 ## Evaluation Metrics
 
 To validate the effectiveness of the regime-aware framework against conventional baselines, experiments will measure:
-* **Predictive Accuracy:** Standard forecasting error metrics (e.g., RMSE, MAE, MAPE, directional accuracy).
-* **Adaptability & Robustness:** Performance stability across abrupt regime transitions and high-volatility periods.
-* **Computational Efficiency:** Training and re-optimization overhead compared to continuous or brute-force retraining strategies.
+
+- **Predictive Accuracy:** Standard forecasting error metrics (e.g., RMSE, MAE, MAPE, directional accuracy).
+- **Adaptability & Robustness:** Performance stability across abrupt regime transitions and high-volatility periods.
+- **Computational Efficiency:** Training and re-optimization overhead compared to continuous or brute-force retraining strategies.
