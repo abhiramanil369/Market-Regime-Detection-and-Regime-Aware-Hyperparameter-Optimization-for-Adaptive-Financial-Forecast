@@ -1,0 +1,98 @@
+{
+  "task": "volatility",
+  "study_name": "global",
+  "regime_label": "ALL",
+  "model_family": "xgboost",
+  "optimizer": "optuna_tpe",
+  "n_trials": 30,
+  "random_seed": 42,
+  "created_at_utc": "2026-12-21T16:38:05.967343+00:00",
+  "detector_model_version": "gmm_k3_full_logvol_yj_pruned5_hyst2",
+  "target_column": "target_next_day_parkinson_vol",
+  "target_description": "Next-day Parkinson OHLC range volatility: ln(H_{t+1}/L_{t+1}) / (2*sqrt(ln(2)))",
+  "feature_columns": [
+    "nifty_log_return",
+    "nifty_volatility_5d",
+    "nifty_volatility_10d",
+    "nifty_volatility_20d",
+    "nifty_atr_pct_14",
+    "nifty_bb_width_20d",
+    "nifty_high_low_range",
+    "stock_log_return",
+    "stock_volatility_5d",
+    "stock_volatility_10d",
+    "stock_volatility_20d",
+    "stock_atr_pct_14",
+    "stock_high_low_range",
+    "stock_rel_volume_20d",
+    "stock_volume_change",
+    "vix_close",
+    "vix_percentage_change",
+    "vix_close_lag_1d",
+    "vix_close_lag_2d",
+    "vix_close_lag_5d",
+    "vix_rolling_mean_20d",
+    "vix_rolling_vol_20d"
+  ],
+  "split_bounds": {
+    "train": {
+      "n_rows": 81621,
+      "n_dates": 1716,
+      "start_date": "09-01-2017",
+      "end_date": "18-12-2023"
+    },
+    "val": {
+      "n_rows": 18300,
+      "n_dates": 366,
+      "start_date": "20-12-2023",
+      "end_date": "13-06-2025"
+    },
+    "test": {
+      "n_rows": 18400,
+      "n_dates": 368,
+      "start_date": "17-06-2025",
+      "end_date": "09-12-2026"
+    }
+  },
+  "best_trial_number": 18,
+  "best_params": {
+    "n_estimators": 125,
+    "max_depth": 2,
+    "learning_rate": 0.1273372644141262,
+    "subsample": 0.547083281014131,
+    "colsample_bytree": 0.5472591278498924,
+    "min_child_weight": 20,
+    "reg_alpha": 1.4966680046182737,
+    "reg_lambda": 1.1173783644118378,
+    "gamma": 0.031767212359738395
+  },
+  "val_metrics": {
+    "rmse": 0.007797244219196567,
+    "mae": 0.005176313996770385,
+    "r2": 0.18699924235615095,
+    "qlike": 0.42069219974676886
+  },
+  "test_metrics": {
+    "rmse": 0.0060099048521108315,
+    "mae": 0.004568136945889141,
+    "r2": 0.09707613024635875,
+    "qlike": 0.3627026471362888
+  },
+  "global_baseline_on_same_slice": {
+    "val_metrics": {
+      "rmse": 0.007797244219196567,
+      "mae": 0.005176313996770385,
+      "r2": 0.18699924235615095,
+      "qlike": 0.42069219974676886
+    },
+    "test_metrics": {
+      "rmse": 0.0060099048521108315,
+      "mae": 0.004568136945889141,
+      "r2": 0.09707613024635875,
+      "qlike": 0.3627026471362888
+    }
+  },
+  "val_rmse_improvement_vs_global_pct": 0.0,
+  "test_rmse_improvement_vs_global_pct": 0.0,
+  "study_duration_sec": 16.12
+}

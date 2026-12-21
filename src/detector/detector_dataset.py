@@ -1,4 +1,5 @@
 from pathlib import Path
+import numpy as np
 import pandas as pd
 
 from src.detector.feature_engineering import (
@@ -52,12 +53,27 @@ def build_regime_detector_dataset():
     )
     check_duplicates(nifty_features, ["Date"], "NIFTY features")
 
-    # 2. Compute NIFTY daily volume percentage change from cleaned NIFTY dataset
+    # 2. Compute symmetric log volume change from cleaned NIFTY dataset
+    # Using log((V_t + 1) / (V_{t-1} + 1)) avoids the hard -1.0 lower bound and
+    # extreme unbounded right-tail spikes produced by raw pct_change() after
+    # low-volume special NSE sessions (e.g., Diwali Muhurat / DR rehearsals).
     nifty_cleaned = load_dataset("nifty_cleaned.csv", ["Date", "Volume"])
     check_duplicates(nifty_cleaned, ["Date"], "NIFTY cleaned")
-    nifty_cleaned["nifty_volume_change"] = nifty_cleaned["Volume"].pct_change(
-        fill_method=None
+    prev_volume = nifty_cleaned["Volume"].shift(1)
+    nifty_cleaned["nifty_volume_change"] = np.log(
+        (nifty_cleaned["Volume"] + 1.0) / (prev_volume + 1.0)
     )
+
+    rolling_vol_med = nifty_cleaned["Volume"].rolling(20, min_periods=5).median()
+    low_vol_sessions = nifty_cleaned["Volume"] < 0.25 * rolling_vol_med
+    if low_vol_sessions.any():
+        flagged_dates = (
+            nifty_cleaned.loc[low_vol_sessions, "Date"].dt.strftime(DATE_FORMAT).tolist()
+        )
+        print(
+            f"Note: {len(flagged_dates)} unusually low-volume session(s) detected "
+            f"(<25% of 20d median; e.g., special short sessions): {flagged_dates[:5]}"
+        )
 
     # 3. Load existing India VIX features
     vix_features = _load_engineered_csv(

@@ -1,0 +1,99 @@
+{
+  "task": "stock_returns",
+  "study_name": "global",
+  "regime_label": "ALL",
+  "model_family": "xgboost",
+  "optimizer": "optuna_tpe",
+  "n_trials": 30,
+  "random_seed": 42,
+  "created_at_utc": "2026-12-21T16:38:05.967343+00:00",
+  "detector_model_version": "gmm_k3_full_logvol_yj_pruned5_hyst2",
+  "target_column": "target_next_day_log_return",
+  "target_description": "Next-day stock log return: ln(C_{t+1}/C_t)",
+  "feature_columns": [
+    "nifty_log_return",
+    "nifty_return_lag_1d",
+    "nifty_return_lag_2d",
+    "nifty_return_lag_5d",
+    "nifty_sma_ratio_20d",
+    "nifty_ema_ratio_20d",
+    "nifty_rsi_14",
+    "nifty_macd_pct",
+    "stock_log_return",
+    "stock_return_lag_1d",
+    "stock_return_lag_2d",
+    "stock_return_lag_5d",
+    "stock_sma_ratio_20d",
+    "stock_ema_ratio_20d",
+    "stock_rsi_14",
+    "stock_macd_pct",
+    "stock_volume_change",
+    "stock_bb_position_20d",
+    "vix_close",
+    "vix_percentage_change",
+    "vix_close_lag_1d",
+    "vix_close_lag_2d",
+    "vix_close_lag_5d"
+  ],
+  "split_bounds": {
+    "train": {
+      "n_rows": 81371,
+      "n_dates": 1711,
+      "start_date": "16-01-2017",
+      "end_date": "18-12-2023"
+    },
+    "val": {
+      "n_rows": 18300,
+      "n_dates": 366,
+      "start_date": "20-12-2023",
+      "end_date": "13-06-2025"
+    },
+    "test": {
+      "n_rows": 18400,
+      "n_dates": 368,
+      "start_date": "17-06-2025",
+      "end_date": "09-12-2026"
+    }
+  },
+  "best_trial_number": 16,
+  "best_params": {
+    "n_estimators": 425,
+    "max_depth": 2,
+    "learning_rate": 0.1800484831073685,
+    "subsample": 0.8789678636407818,
+    "colsample_bytree": 0.6674763170958882,
+    "min_child_weight": 7,
+    "reg_alpha": 0.00010655843266803879,
+    "reg_lambda": 0.000519671015179211,
+    "gamma": 0.37197035974343395
+  },
+  "val_metrics": {
+    "rmse": 0.03604077951781329,
+    "mae": 0.0132676127149956,
+    "r2": -7.378796893409145e-05,
+    "directional_accuracy": 0.5111475409836066
+  },
+  "test_metrics": {
+    "rmse": 0.022382947674364922,
+    "mae": 0.011720522625362249,
+    "r2": -0.0006007707482147406,
+    "directional_accuracy": 0.4923913043478261
+  },
+  "global_baseline_on_same_slice": {
+    "val_metrics": {
+      "rmse": 0.03604077951781329,
+      "mae": 0.0132676127149956,
+      "r2": -7.378796893409145e-05,
+      "directional_accuracy": 0.5111475409836066
+    },
+    "test_metrics": {
+      "rmse": 0.022382947674364922,
+      "mae": 0.011720522625362249,
+      "r2": -0.0006007707482147406,
+      "directional_accuracy": 0.4923913043478261
+    }
+  },
+  "val_rmse_improvement_vs_global_pct": 0.0,
+  "test_rmse_improvement_vs_global_pct": 0.0,
+  "study_duration_sec": 24.73
+}

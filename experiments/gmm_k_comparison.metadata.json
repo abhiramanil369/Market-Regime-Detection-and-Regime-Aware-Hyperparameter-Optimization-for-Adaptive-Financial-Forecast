@@ -1,0 +1,315 @@
+{
+  "created_at_utc": "2026-12-21T16:04:47.307209+00:00",
+  "source_dataset": "data/processed/detector/regime_detector_features.csv",
+  "total_rows": 2456,
+  "date_range": {
+    "start_date": "09-01-2017",
+    "end_date": "10-12-2026"
+  },
+  "split_config": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "splits": {
+      "train": {
+        "n_rows": 1719,
+        "start_date": "09-01-2017",
+        "end_date": "19-12-2023"
+      },
+      "val": {
+        "n_rows": 368,
+        "start_date": "20-12-2023",
+        "end_date": "16-06-2025"
+      },
+      "test": {
+        "n_rows": 369,
+        "start_date": "17-06-2025",
+        "end_date": "10-12-2026"
+      }
+    }
+  },
+  "min_cluster_share_threshold": 0.03,
+  "note_log_likelihood_comparability": "train_log_likelihood and val_log_likelihood are mean per-sample log-densities within each pipeline's transformed feature space; compare K and covariance_type within the same feature_set, not raw densities across different transforms.",
+  "pipelines": {
+    "all9_standard_baseline": {
+      "reg_covar": 1e-06,
+      "n_init": 30,
+      "preprocessing": {
+        "method": "standard",
+        "feature_columns": [
+          "nifty_log_return",
+          "nifty_volatility_5d",
+          "nifty_volatility_20d",
+          "nifty_momentum_5d",
+          "nifty_momentum_20d",
+          "nifty_high_low_range",
+          "nifty_volume_change",
+          "vix_daily_change",
+          "vix_percentage_change"
+        ],
+        "pca_n_components_requested": null,
+        "standard_mean": {
+          "nifty_log_return": 0.0005433677432473105,
+          "nifty_volatility_5d": 0.00836176791636179,
+          "nifty_volatility_20d": 0.009002066301282974,
+          "nifty_momentum_5d": 0.003051264380350169,
+          "nifty_momentum_20d": 0.012175896362190474,
+          "nifty_high_low_range": 0.011228521855473414,
+          "nifty_volume_change": 0.00012039874139688766,
+          "vix_daily_change": -0.0006079115764979629,
+          "vix_percentage_change": 0.12086066246703214
+        },
+        "standard_scale": {
+          "nifty_log_return": 0.010909482779102385,
+          "nifty_volatility_5d": 0.007036694334750391,
+          "nifty_volatility_20d": 0.006092247442703437,
+          "nifty_momentum_5d": 0.023922097013469784,
+          "nifty_momentum_20d": 0.049670860711042875,
+          "nifty_high_low_range": 0.008641746603412225,
+          "nifty_volume_change": 0.2985882554663146,
+          "vix_daily_change": 1.1478683616103549,
+          "vix_percentage_change": 5.0751773861242375
+        }
+      }
+    },
+    "all9_yeo_johnson": {
+      "reg_covar": 0.01,
+      "n_init": 30,
+      "preprocessing": {
+        "method": "yeo-johnson",
+        "feature_columns": [
+          "nifty_log_return",
+          "nifty_volatility_5d",
+          "nifty_volatility_20d",
+          "nifty_momentum_5d",
+          "nifty_momentum_20d",
+          "nifty_high_low_range",
+          "nifty_volume_change",
+          "vix_daily_change",
+          "vix_percentage_change"
+        ],
+        "pca_n_components_requested": null,
+        "log_standard_features": [
+          "nifty_volatility_5d",
+          "nifty_volatility_20d",
+          "nifty_high_low_range"
+        ],
+        "log_standard_mean": {
+          "nifty_volatility_5d": -4.972964310297164,
+          "nifty_volatility_20d": -4.829479432642954,
+          "nifty_high_low_range": -4.646590564677777
+        },
+        "log_standard_scale": {
+          "nifty_volatility_5d": 0.5723538176242658,
+          "nifty_volatility_20d": 0.4384831090383254,
+          "nifty_high_low_range": 0.5211935265057328
+        },
+        "yeo_johnson_features": [
+          "nifty_log_return",
+          "nifty_momentum_5d",
+          "nifty_momentum_20d",
+          "nifty_volume_change",
+          "vix_daily_change",
+          "vix_percentage_change"
+        ],
+        "yeo_johnson_lambdas": {
+          "nifty_log_return": 7.279105491546059,
+          "nifty_momentum_5d": 6.095592915769147,
+          "nifty_momentum_20d": 5.661321468751165,
+          "nifty_volume_change": 0.9375556199673976,
+          "vix_daily_change": 0.8457056906183007,
+          "vix_percentage_change": 0.8819615385716082
+        },
+        "yeo_johnson_standard_mean": {
+          "nifty_log_return": 0.0009049192887144878,
+          "nifty_momentum_5d": 0.004476324418391649,
+          "nifty_momentum_20d": 0.017841269688854956,
+          "nifty_volume_change": -0.002111606564610887,
+          "vix_daily_change": -0.0547752372656369,
+          "vix_percentage_change": -0.39641916324037396
+        },
+        "yeo_johnson_standard_scale": {
+          "nifty_log_return": 0.010674629061769544,
+          "nifty_momentum_5d": 0.023485557215329314,
+          "nifty_momentum_20d": 0.04797717428167602,
+          "nifty_volume_change": 0.29839694777298903,
+          "vix_daily_change": 1.119454014470289,
+          "vix_percentage_change": 4.92170957971694
+        },
+        "transformed_column_order": [
+          "nifty_volatility_5d",
+          "nifty_volatility_20d",
+          "nifty_high_low_range",
+          "nifty_log_return",
+          "nifty_momentum_5d",
+          "nifty_momentum_20d",
+          "nifty_volume_change",
+          "vix_daily_change",
+          "vix_percentage_change"
+        ]
+      }
+    },
+    "pruned5_yeo_johnson": {
+      "reg_covar": 0.001,
+      "n_init": 30,
+      "preprocessing": {
+        "method": "yeo-johnson",
+        "feature_columns": [
+          "nifty_log_return",
+          "nifty_volatility_20d",
+          "nifty_momentum_20d",
+          "nifty_volume_change",
+          "vix_percentage_change"
+        ],
+        "pca_n_components_requested": null,
+        "log_standard_features": [
+          "nifty_volatility_20d"
+        ],
+        "log_standard_mean": {
+          "nifty_volatility_20d": -4.829479432642954
+        },
+        "log_standard_scale": {
+          "nifty_volatility_20d": 0.4384831090383254
+        },
+        "yeo_johnson_features": [
+          "nifty_log_return",
+          "nifty_momentum_20d",
+          "nifty_volume_change",
+          "vix_percentage_change"
+        ],
+        "yeo_johnson_lambdas": {
+          "nifty_log_return": 7.279105491546059,
+          "nifty_momentum_20d": 5.661321468751165,
+          "nifty_volume_change": 0.9375556199673976,
+          "vix_percentage_change": 0.8819615385716082
+        },
+        "yeo_johnson_standard_mean": {
+          "nifty_log_return": 0.0009049192887144878,
+          "nifty_momentum_20d": 0.017841269688854956,
+          "nifty_volume_change": -0.002111606564610887,
+          "vix_percentage_change": -0.39641916324037396
+        },
+        "yeo_johnson_standard_scale": {
+          "nifty_log_return": 0.010674629061769544,
+          "nifty_momentum_20d": 0.04797717428167602,
+          "nifty_volume_change": 0.29839694777298903,
+          "vix_percentage_change": 4.92170957971694
+        },
+        "transformed_column_order": [
+          "nifty_volatility_20d",
+          "nifty_log_return",
+          "nifty_momentum_20d",
+          "nifty_volume_change",
+          "vix_percentage_change"
+        ]
+      }
+    },
+    "pca5_yeo_johnson": {
+      "reg_covar": 0.001,
+      "n_init": 30,
+      "preprocessing": {
+        "method": "yeo-johnson",
+        "feature_columns": [
+          "nifty_log_return",
+          "nifty_volatility_5d",
+          "nifty_volatility_20d",
+          "nifty_momentum_5d",
+          "nifty_momentum_20d",
+          "nifty_high_low_range",
+          "nifty_volume_change",
+          "vix_daily_change",
+          "vix_percentage_change"
+        ],
+        "pca_n_components_requested": 5,
+        "log_standard_features": [
+          "nifty_volatility_5d",
+          "nifty_volatility_20d",
+          "nifty_high_low_range"
+        ],
+        "log_standard_mean": {
+          "nifty_volatility_5d": -4.972964310297164,
+          "nifty_volatility_20d": -4.829479432642954,
+          "nifty_high_low_range": -4.646590564677777
+        },
+        "log_standard_scale": {
+          "nifty_volatility_5d": 0.5723538176242658,
+          "nifty_volatility_20d": 0.4384831090383254,
+          "nifty_high_low_range": 0.5211935265057328
+        },
+        "yeo_johnson_features": [
+          "nifty_log_return",
+          "nifty_momentum_5d",
+          "nifty_momentum_20d",
+          "nifty_volume_change",
+          "vix_daily_change",
+          "vix_percentage_change"
+        ],
+        "yeo_johnson_lambdas": {
+          "nifty_log_return": 7.279105491546059,
+          "nifty_momentum_5d": 6.095592915769147,
+          "nifty_momentum_20d": 5.661321468751165,
+          "nifty_volume_change": 0.9375556199673976,
+          "vix_daily_change": 0.8457056906183007,
+          "vix_percentage_change": 0.8819615385716082
+        },
+        "yeo_johnson_standard_mean": {
+          "nifty_log_return": 0.0009049192887144878,
+          "nifty_momentum_5d": 0.004476324418391649,
+          "nifty_momentum_20d": 0.017841269688854956,
+          "nifty_volume_change": -0.002111606564610887,
+          "vix_daily_change": -0.0547752372656369,
+          "vix_percentage_change": -0.39641916324037396
+        },
+        "yeo_johnson_standard_scale": {
+          "nifty_log_return": 0.010674629061769544,
+          "nifty_momentum_5d": 0.023485557215329314,
+          "nifty_momentum_20d": 0.04797717428167602,
+          "nifty_volume_change": 0.29839694777298903,
+          "vix_daily_change": 1.119454014470289,
+          "vix_percentage_change": 4.92170957971694
+        },
+        "transformed_column_order": [
+          "nifty_volatility_5d",
+          "nifty_volatility_20d",
+          "nifty_high_low_range",
+          "nifty_log_return",
+          "nifty_momentum_5d",
+          "nifty_momentum_20d",
+          "nifty_volume_change",
+          "vix_daily_change",
+          "vix_percentage_change"
+        ],
+        "pca_n_components_fitted": 5,
+        "pca_explained_variance_ratio": [
+          0.30092422845142974,
+          0.26134289919562165,
+          0.1296840860660172,
+          0.11210613829353988,
+          0.06414191282555035
+        ],
+        "pca_cumulative_explained_variance": 0.8681992648321589
+      }
+    }
+  },
+  "report_columns": [
+    "feature_set",
+    "scaler_type",
+    "n_features",
+    "K",
+    "covariance_type",
+    "reg_covar",
+    "n_init",
+    "random_state",
+    "n_params",
+    "train_bic",
+    "train_aic",
+    "train_log_likelihood",
+    "val_log_likelihood",
+    "train_silhouette",
+    "min_cluster_count",
+    "min_cluster_share",
+    "passes_min_share",
+    "mean_seed_ari",
+    "converged"
+  ]
+}

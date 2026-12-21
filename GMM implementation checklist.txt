@@ -1,13 +1,13 @@
 GMM implementation checklist
 Implementation progress
-14/15
+15/15
 
 
 
 [x] Separate Date and numerical features
 [x] Check missing values, duplicates and invalid values
 [x] Perform descriptive statistical analysis
-[ ] Plot distributions and feature correlations
+[x] Plot distributions and feature correlations
 [x] Chronologically split the observations
 [x] Fit StandardScaler on training observations
 [x] Transform training, validation and test data
