@@ -80,15 +80,32 @@ def build_xgb_model(
     params: dict,
     random_state: int = 42,
     n_jobs: int = -1,
+    objective: str = "reg:squarederror",
+    huber_slope: float | None = None,
 ) -> XGBRegressor:
     """Instantiate a reproducible histogram-based XGBRegressor."""
+    extra = {}
+    if objective == "reg:pseudohubererror" and huber_slope is not None:
+        extra["huber_slope"] = float(huber_slope)
     return XGBRegressor(
         **params,
-        objective="reg:squarederror",
+        objective=objective,
         tree_method="hist",
         random_state=random_state,
         n_jobs=n_jobs,
+        **extra,
     )
+
+
+def winsorize_train_targets(
+    y_train: np.ndarray,
+    quantiles: tuple[float, float] = (0.01, 0.99),
+) -> tuple[np.ndarray, dict]:
+    """Clip extreme training targets using train-only quantiles to stabilize tree splits."""
+    y_train = np.asarray(y_train, dtype=np.float64)
+    q_lo, q_hi = float(quantiles[0]), float(quantiles[1])
+    lo, hi = np.quantile(y_train, [q_lo, q_hi])
+    return np.clip(y_train, lo, hi), {"q_lo": q_lo, "q_hi": q_hi, "lo": float(lo), "hi": float(hi)}
 
 
 def compute_regression_metrics(

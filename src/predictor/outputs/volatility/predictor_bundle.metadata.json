@@ -1,7 +1,7 @@
 {
   "task": "volatility",
   "model_family": "xgboost",
-  "fitted_at_utc": "2026-12-22T15:53:36.960846+00:00",
+  "fitted_at_utc": "2026-12-22T16:11:21.544516+00:00",
   "seed": 42,
   "detector_model_version": "gmm_k3_full_logvol_yj_pruned5_hyst2",
   "use_log_ratio": true,
@@ -45,11 +45,11 @@
     "end_date": "18-12-2023"
   },
   "fit_times_sec": {
-    "global": 1.688,
-    "low_volatility": 1.445,
-    "high_volatility": 0.936,
-    "trending": 0.479,
-    "global_with_posteriors": 0.978
+    "global": 2.938,
+    "low_volatility": 2.219,
+    "high_volatility": 1.219,
+    "trending": 0.583,
+    "global_with_posteriors": 0.932
   },
   "config_best_params": {
     "global": {

@@ -25,6 +25,7 @@ from src.optimizer.search_spaces import (
     inverse_transform_target,
     suggest_xgb_params,
     transform_target,
+    winsorize_train_targets,
 )
 
 OPTIMIZER_OUTPUT_DIR = Path(__file__).resolve().parent / "outputs"
@@ -144,6 +145,9 @@ def _run_single_study(
     model_target_col: str,
     anchor_col: str | None,
     use_log_ratio: bool,
+    objective_name: str,
+    huber_slope: float | None,
+    winsorize_quantiles: tuple[float, float] | None,
     use_soft_weights: bool,
     weight_floor: float,
     n_cv_folds: int,
@@ -187,8 +191,11 @@ def _run_single_study(
             p_tr = eval_probs_train[tr_idx]
             rw = weight_floor + (1.0 - weight_floor) * p_tr
             w_tr = rw / float(np.mean(rw))
-        scaler_tr = fit_target_scaler(y_train_model[tr_idx], sample_weight=w_tr)
-        y_tr_scaled = transform_target(y_train_model[tr_idx], scaler_tr)
+        y_tr_fit = y_train_model[tr_idx]
+        if winsorize_quantiles is not None:
+            y_tr_fit, _ = winsorize_train_targets(y_tr_fit, winsorize_quantiles)
+        scaler_tr = fit_target_scaler(y_tr_fit, sample_weight=w_tr)
+        y_tr_scaled = transform_target(y_tr_fit, scaler_tr)
         va_weights = None if study_name == "global" else eval_probs_train[va_idx]
         cv_folds.append((tr_idx, va_idx, w_tr, scaler_tr, y_tr_scaled, va_weights))
 
@@ -198,7 +205,12 @@ def _run_single_study(
         fold_std_ratios = []
         any_collapsed = False
         for tr_idx, va_idx, w_tr, scaler_tr, y_tr_scaled, va_weights in cv_folds:
-            model = build_xgb_model(params, random_state=seed)
+            model = build_xgb_model(
+                params,
+                random_state=seed,
+                objective=objective_name,
+                huber_slope=huber_slope,
+            )
             model.fit(X_train[tr_idx], y_tr_scaled, sample_weight=w_tr)
             anchor_va = anchor_train[va_idx] if anchor_train is not None else None
             preds_va = _predict_original_units(
@@ -236,9 +248,18 @@ def _run_single_study(
 
     # Final refit on full train_df with best CV hyperparameters
     best_params = dict(study.best_params)
-    target_scaler = fit_target_scaler(y_train_model, sample_weight=w_train_full)
-    y_train_scaled = transform_target(y_train_model, target_scaler)
-    best_model = build_xgb_model(best_params, random_state=seed)
+    y_train_fit = y_train_model
+    winsor_info = None
+    if winsorize_quantiles is not None:
+        y_train_fit, winsor_info = winsorize_train_targets(y_train_fit, winsorize_quantiles)
+    target_scaler = fit_target_scaler(y_train_fit, sample_weight=w_train_full)
+    y_train_scaled = transform_target(y_train_fit, target_scaler)
+    best_model = build_xgb_model(
+        best_params,
+        random_state=seed,
+        objective=objective_name,
+        huber_slope=huber_slope,
+    )
     best_model.fit(X_train, y_train_scaled, sample_weight=w_train_full)
 
     def _eval_df(df_part: pd.DataFrame) -> tuple[dict, dict, np.ndarray]:
@@ -302,6 +323,7 @@ def _run_single_study(
     return {
         "best_model": best_model,
         "target_scaler": target_scaler,
+        "winsor_info": winsor_info,
         "best_params": best_params,
         "best_trial_number": int(study.best_trial.number),
         "best_cv_rmse": float(study.best_value),
@@ -364,6 +386,7 @@ def load_optimized_config(task: str, study_name: str, output_dir: Path = OPTIMIZ
 
 
 def run_all_studies(
+    tasks: list[str] | None = None,
     n_trials: int = DEFAULT_N_TRIALS,
     seed: int = DEFAULT_SEED,
     n_cv_folds: int = DEFAULT_CV_FOLDS,
@@ -374,25 +397,39 @@ def run_all_studies(
     output_dir: Path = OPTIMIZER_OUTPUT_DIR,
 ) -> pd.DataFrame:
     """
-    Execute all 8 first-level Optuna TPE studies:
+    Execute first-level Optuna TPE studies for selected tasks (default: both):
       - volatility: global, low_volatility, high_volatility, trending
       - stock_returns: global, low_volatility, high_volatility, trending
 
     Uses purged date-grouped walk-forward CV inside train, optional soft GMM posterior
-    sample weighting (so small regimes retain full market dynamics), and optional
-    scale-invariant log-ratio volatility targeting (strictly positive predictions).
+    sample weighting (so small regimes retain full market dynamics), scale-invariant
+    log-ratio volatility targeting, and train-only winsorization + pseudo-Huber loss
+    for excess stock returns.
     """
     run_timestamp = datetime.now(timezone.utc).isoformat()
     datasets = build_forecasting_datasets(save_csv=save_datasets)
+    selected_tasks = set(tasks or list(TASK_CONFIG.keys()))
     summary_rows = []
+    existing_summary_path = output_dir / "optimization_summary.csv"
+    existing_df = (
+        pd.read_csv(existing_summary_path) if existing_summary_path.exists() else pd.DataFrame()
+    )
 
     for task, task_cfg in TASK_CONFIG.items():
+        if task not in selected_tasks:
+            if not existing_df.empty and (existing_df["task"] == task).any():
+                summary_rows.extend(existing_df.loc[existing_df["task"] == task].to_dict("records"))
+            continue
         task_df = datasets[task]
         feature_cols = list(task_cfg["features"])
         target_col = task_cfg["target_col"]
         use_log_ratio = bool(task == "volatility" and use_log_vol_ratio)
         model_target_col = task_cfg["model_target_col"] if use_log_ratio else target_col
         anchor_col = task_cfg["anchor_col"] if use_log_ratio else None
+        objective_name = str(task_cfg.get("objective", "reg:squarederror"))
+        huber_slope = task_cfg.get("huber_slope")
+        wq_cfg = task_cfg.get("winsorize_quantiles")
+        winsorize_quantiles = tuple(wq_cfg) if wq_cfg else None
         detector_version = str(task_df["model_version"].iloc[0])
 
         task_dir = output_dir / task
@@ -401,7 +438,8 @@ def run_all_studies(
         print(f"\n{'=' * 78}", flush=True)
         print(
             f"TASK: {task.upper()} ({len(feature_cols)} features, {n_trials} TPE trials, "
-            f"{n_cv_folds}-fold walk-forward CV, soft_weights={use_soft_weights} "
+            f"{n_cv_folds}-fold walk-forward CV, objective={objective_name}, "
+            f"winsor={winsorize_quantiles}, soft_weights={use_soft_weights} "
             f"[floor={weight_floor}], log_ratio={use_log_ratio})",
             flush=True,
         )
@@ -425,6 +463,9 @@ def run_all_studies(
                 model_target_col=model_target_col,
                 anchor_col=anchor_col,
                 use_log_ratio=use_log_ratio,
+                objective_name=objective_name,
+                huber_slope=huber_slope,
+                winsorize_quantiles=winsorize_quantiles,
                 use_soft_weights=use_soft_weights,
                 weight_floor=weight_floor,
                 n_cv_folds=n_cv_folds,
@@ -469,6 +510,10 @@ def run_all_studies(
                     "n_cv_folds": int(n_cv_folds),
                     "cv_method": "purged_expanding_date_walk_forward",
                     "use_log_vol_ratio": bool(use_log_ratio),
+                    "objective": objective_name,
+                    "huber_slope": huber_slope,
+                    "winsorize_quantiles": list(winsorize_quantiles) if winsorize_quantiles else None,
+                    "winsor_bounds_full_train": res["winsor_info"],
                 },
                 "n_trials": int(n_trials),
                 "random_seed": int(seed),
@@ -624,6 +669,13 @@ def _parse_args():
         help="Train volatility models on raw next-day Parkinson vol instead of log-ratio residual.",
     )
     parser.add_argument(
+        "--tasks",
+        nargs="+",
+        choices=list(TASK_CONFIG.keys()),
+        default=list(TASK_CONFIG.keys()),
+        help="Tasks to optimize (default: volatility stock_returns)",
+    )
+    parser.add_argument(
         "--no-save-datasets",
         action="store_true",
         help="Do not write intermediate forecasting CSV datasets to data/processed/optimizer.",
@@ -634,6 +686,7 @@ def _parse_args():
 if __name__ == "__main__":
     args = _parse_args()
     run_all_studies(
+        tasks=args.tasks,
         n_trials=args.n_trials,
         seed=args.seed,
         n_cv_folds=args.cv_folds,

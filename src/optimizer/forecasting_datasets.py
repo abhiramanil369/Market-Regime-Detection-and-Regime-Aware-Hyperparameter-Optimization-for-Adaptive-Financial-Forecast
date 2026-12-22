@@ -96,10 +96,18 @@ TASK_CONFIG = {
     },
     "stock_returns": {
         "features": RETURN_FEATURES,
-        "target_col": "target_next_day_log_return",
-        "model_target_col": "target_next_day_log_return",
+        "target_col": "target_next_day_excess_log_return",
+        "model_target_col": "target_next_day_excess_log_return",
+        "raw_target_col": "target_next_day_log_return",
         "anchor_col": None,
-        "target_description": "Next-day stock log return: ln(C_{t+1}/C_t)",
+        "objective": "reg:pseudohubererror",
+        "huber_slope": 1.5,
+        "winsorize_quantiles": [0.01, 0.99],
+        "target_description": (
+            "Next-day market-excess stock log return: "
+            "ln(C_{t+1}/C_t) - ln(NIFTY_{t+1}/NIFTY_t) "
+            "(trained with train-only 1%/99% winsorization and pseudo-Huber loss)"
+        ),
     },
 }
 
@@ -180,6 +188,7 @@ def _build_nifty_forecast_features() -> pd.DataFrame:
             "nifty_ema_ratio_20d": close / ema20 - 1.0,
             "nifty_rsi_14": _compute_rsi(close, period=14),
             "nifty_macd_pct": _compute_macd_pct(close),
+            "nifty_fwd_1d_log_return": np.log(close.shift(-1) / close),
         }
     )
     return out
@@ -321,6 +330,9 @@ def build_forecasting_datasets(save_csv: bool = False) -> dict[str, pd.DataFrame
     if purged_rows > 0:
         print(f"Boundary purge: dropped {purged_rows:,} row(s) whose t+1 target crossed a split boundary.")
 
+    merged["target_next_day_excess_log_return"] = (
+        merged["target_next_day_log_return"] - merged["nifty_fwd_1d_log_return"]
+    )
     merged = merged.sort_values(["Date", "Symbol"]).reset_index(drop=True)
 
     datasets = {}
@@ -341,6 +353,9 @@ def build_forecasting_datasets(save_csv: bool = False) -> dict[str, pd.DataFrame
         target_cols = [cfg["target_col"]]
         if cfg["model_target_col"] != cfg["target_col"]:
             target_cols.append(cfg["model_target_col"])
+        raw_tc = cfg.get("raw_target_col")
+        if raw_tc and raw_tc not in target_cols:
+            target_cols.append(raw_tc)
         cols = [*meta_cols, *cfg["features"], *target_cols]
         sub = merged[cols].copy()
         num_cols = [*cfg["features"], *target_cols]

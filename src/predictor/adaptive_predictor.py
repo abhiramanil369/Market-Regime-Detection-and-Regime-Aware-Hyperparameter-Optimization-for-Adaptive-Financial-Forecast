@@ -22,6 +22,7 @@ from src.optimizer import (
     inverse_transform_target,
     load_optimized_config,
     transform_target,
+    winsorize_train_targets,
 )
 from src.predictor.baselines import (
     HARRVBaseline,
@@ -66,11 +67,23 @@ def fit_xgb_from_config(
 ):
     """Fit an XGBRegressor strictly using Module 2 TPE-optimized hyperparameters."""
     w_tr = compute_soft_regime_weights(train_df, cfg["study_name"], weight_floor=weight_floor)
+    strat = cfg.get("training_strategy", {})
+    objective_name = str(strat.get("objective", "reg:squarederror"))
+    huber_slope = strat.get("huber_slope")
+    wq = strat.get("winsorize_quantiles")
+
     y_raw = train_df[model_target_col].to_numpy(dtype=np.float64)
+    if wq is not None:
+        y_raw, _ = winsorize_train_targets(y_raw, tuple(wq))
     scaler = fit_target_scaler(y_raw, sample_weight=w_tr)
     y_scaled = transform_target(y_raw, scaler)
     X_tr = train_df[feature_cols].to_numpy(dtype=np.float64)
-    model = build_xgb_model(cfg["best_params"], random_state=seed)
+    model = build_xgb_model(
+        cfg["best_params"],
+        random_state=seed,
+        objective=objective_name,
+        huber_slope=huber_slope,
+    )
     model.fit(X_tr, y_scaled, sample_weight=w_tr)
     return model, scaler
 

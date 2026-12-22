@@ -19,6 +19,7 @@ from src.optimizer.search_spaces import (
     inverse_transform_target,
     suggest_xgb_params,
     transform_target,
+    winsorize_train_targets,
 )
 from src.optimizer.tpe_optimizer import (
     OPTIMIZER_OUTPUT_DIR,
@@ -50,4 +51,5 @@ __all__ = [
     "run_all_studies",
     "suggest_xgb_params",
     "transform_target",
+    "winsorize_train_targets",
 ]

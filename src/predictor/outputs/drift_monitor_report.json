@@ -1,0 +1,22 @@
+{
+  "rolling_days": 42,
+  "drift_threshold_ratio": 1.2,
+  "tasks": {
+    "volatility": {
+      "status": "ok",
+      "strategy_monitored": "pred_xgb_regime_posterior_blend",
+      "reference_val_rmse": 0.007853251829204275,
+      "recent_test_rmse": 0.0062941777884250585,
+      "rmse_ratio": 0.8015,
+      "reoptimize_recommended": false
+    },
+    "stock_returns": {
+      "status": "ok",
+      "strategy_monitored": "pred_xgb_regime_posterior_blend",
+      "reference_val_rmse": 0.034909272540108206,
+      "recent_test_rmse": 0.021365938627249097,
+      "rmse_ratio": 0.612,
+      "reoptimize_recommended": false
+    }
+  }
+}
