@@ -1,0 +1,100 @@
+{
+  "task": "volatility",
+  "model_family": "xgboost",
+  "fitted_at_utc": "2026-12-22T15:53:36.960846+00:00",
+  "seed": 42,
+  "detector_model_version": "gmm_k3_full_logvol_yj_pruned5_hyst2",
+  "use_log_ratio": true,
+  "weight_floor": 0.15,
+  "target_column": "target_next_day_parkinson_vol",
+  "model_target_column": "target_next_day_log_vol_ratio",
+  "anchor_column": "stock_volatility_20d",
+  "feature_columns": [
+    "nifty_log_return",
+    "nifty_volatility_5d",
+    "nifty_volatility_10d",
+    "nifty_volatility_20d",
+    "nifty_atr_pct_14",
+    "nifty_bb_width_20d",
+    "nifty_high_low_range",
+    "stock_log_return",
+    "stock_volatility_5d",
+    "stock_volatility_10d",
+    "stock_volatility_20d",
+    "stock_atr_pct_14",
+    "stock_high_low_range",
+    "stock_rel_volume_20d",
+    "stock_volume_change",
+    "vix_close",
+    "vix_percentage_change",
+    "vix_close_lag_1d",
+    "vix_close_lag_2d",
+    "vix_close_lag_5d",
+    "vix_rolling_mean_20d",
+    "vix_rolling_vol_20d"
+  ],
+  "posterior_columns": [
+    "prob_regime_0",
+    "prob_regime_1",
+    "prob_regime_2"
+  ],
+  "train_bounds": {
+    "n_rows": 81621,
+    "n_dates": 1716,
+    "start_date": "09-01-2017",
+    "end_date": "18-12-2023"
+  },
+  "fit_times_sec": {
+    "global": 1.688,
+    "low_volatility": 1.445,
+    "high_volatility": 0.936,
+    "trending": 0.479,
+    "global_with_posteriors": 0.978
+  },
+  "config_best_params": {
+    "global": {
+      "n_estimators": 225,
+      "max_depth": 4,
+      "learning_rate": 0.035672443902929014,
+      "subsample": 0.6176386527982,
+      "colsample_bytree": 0.9510638035760932,
+      "min_child_weight": 6,
+      "reg_alpha": 0.41816021181395746,
+      "reg_lambda": 0.041264804145887284,
+      "gamma": 0.00043249189689885257
+    },
+    "low_volatility": {
+      "n_estimators": 325,
+      "max_depth": 4,
+      "learning_rate": 0.03720619176300498,
+      "subsample": 0.5858398270424632,
+      "colsample_bytree": 0.6945572275791349,
+      "min_child_weight": 39,
+      "reg_alpha": 0.12536105069195635,
+      "reg_lambda": 10.816249589149882,
+      "gamma": 2.4971097722507684e-06
+    },
+    "high_volatility": {
+      "n_estimators": 300,
+      "max_depth": 2,
+      "learning_rate": 0.04665502007583861,
+      "subsample": 0.5926772460662942,
+      "colsample_bytree": 0.754452091924273,
+      "min_child_weight": 8,
+      "reg_alpha": 0.7425481593559367,
+      "reg_lambda": 0.7934916953896599,
+      "gamma": 8.493642419567933e-05
+    },
+    "trending": {
+      "n_estimators": 100,
+      "max_depth": 5,
+      "learning_rate": 0.05925905060991076,
+      "subsample": 0.9473045685613635,
+      "colsample_bytree": 0.8956759970694679,
+      "min_child_weight": 16,
+      "reg_alpha": 0.0005831615745428138,
+      "reg_lambda": 0.0124840915913541,
+      "gamma": 0.008650931925309555
+    }
+  }
+}

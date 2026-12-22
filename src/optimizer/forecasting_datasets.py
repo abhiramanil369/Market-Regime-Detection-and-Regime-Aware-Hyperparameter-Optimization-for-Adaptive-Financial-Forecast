@@ -15,6 +15,15 @@ REGIME_STUDY_MAP = {
     "trending": "Directional_Trending",
 }
 
+# Map clean config/study names -> Phase 1 GMM posterior probability columns
+REGIME_PROB_COL_MAP = {
+    "low_volatility": "prob_regime_0",
+    "high_volatility": "prob_regime_1",
+    "trending": "prob_regime_2",
+}
+
+VOL_EPS = 1e-6
+
 # Image 2: Volatility prediction feature groups (scale-free where needed across 50 stocks)
 VOLATILITY_FEATURES = [
     # A - NIFTY 50
@@ -78,11 +87,18 @@ TASK_CONFIG = {
     "volatility": {
         "features": VOLATILITY_FEATURES,
         "target_col": "target_next_day_parkinson_vol",
-        "target_description": "Next-day Parkinson OHLC range volatility: ln(H_{t+1}/L_{t+1}) / (2*sqrt(ln(2)))",
+        "model_target_col": "target_next_day_log_vol_ratio",
+        "anchor_col": "stock_volatility_20d",
+        "target_description": (
+            "Next-day Parkinson OHLC range volatility modeled via scale-invariant "
+            "log-ratio: ln((sigma_{t+1} + 1e-6) / (stock_volatility_20d + 1e-6))"
+        ),
     },
     "stock_returns": {
         "features": RETURN_FEATURES,
         "target_col": "target_next_day_log_return",
+        "model_target_col": "target_next_day_log_return",
+        "anchor_col": None,
         "target_description": "Next-day stock log return: ln(C_{t+1}/C_t)",
     },
 }
@@ -212,7 +228,11 @@ def _build_single_stock_features(group: pd.DataFrame) -> pd.DataFrame:
     next_low = low.shift(-1)
     next_close = close.shift(-1)
     parkinson_factor = 1.0 / (2.0 * np.sqrt(np.log(2.0)))
+    stock_vol_20d = ret.rolling(20).std()
     target_parkinson_vol = np.log(next_high / next_low) * parkinson_factor
+    target_log_vol_ratio = np.log(
+        (target_parkinson_vol + VOL_EPS) / (stock_vol_20d + VOL_EPS)
+    )
     target_log_return = np.log(next_close / close)
 
     return pd.DataFrame(
@@ -223,7 +243,7 @@ def _build_single_stock_features(group: pd.DataFrame) -> pd.DataFrame:
             "stock_log_return": ret,
             "stock_volatility_5d": ret.rolling(5).std(),
             "stock_volatility_10d": ret.rolling(10).std(),
-            "stock_volatility_20d": ret.rolling(20).std(),
+            "stock_volatility_20d": stock_vol_20d,
             "stock_atr_pct_14": _compute_atr_pct(high, low, close, period=14),
             "stock_high_low_range": (high - low) / close,
             "stock_rel_volume_20d": rel_vol20,
@@ -237,6 +257,7 @@ def _build_single_stock_features(group: pd.DataFrame) -> pd.DataFrame:
             "stock_macd_pct": _compute_macd_pct(close),
             "stock_bb_position_20d": bb_pos,
             "target_next_day_parkinson_vol": target_parkinson_vol,
+            "target_next_day_log_vol_ratio": target_log_vol_ratio,
             "target_next_day_log_return": target_log_return,
         }
     )
@@ -275,7 +296,17 @@ def build_forecasting_datasets(save_csv: bool = False) -> dict[str, pd.DataFrame
         .merge(vix_df, on="Date", how="inner")
         .merge(
             regimes_df[
-                ["Date", "split", "regime_id", "regime_label", "regime_confidence", "model_version"]
+                [
+                    "Date",
+                    "split",
+                    "regime_id",
+                    "regime_label",
+                    "regime_confidence",
+                    "prob_regime_0",
+                    "prob_regime_1",
+                    "prob_regime_2",
+                    "model_version",
+                ]
             ],
             on="Date",
             how="inner",
@@ -301,12 +332,18 @@ def build_forecasting_datasets(save_csv: bool = False) -> dict[str, pd.DataFrame
         "regime_id",
         "regime_label",
         "regime_confidence",
+        "prob_regime_0",
+        "prob_regime_1",
+        "prob_regime_2",
         "model_version",
     ]
     for task_name, cfg in TASK_CONFIG.items():
-        cols = [*meta_cols, *cfg["features"], cfg["target_col"]]
+        target_cols = [cfg["target_col"]]
+        if cfg["model_target_col"] != cfg["target_col"]:
+            target_cols.append(cfg["model_target_col"])
+        cols = [*meta_cols, *cfg["features"], *target_cols]
         sub = merged[cols].copy()
-        num_cols = [*cfg["features"], cfg["target_col"]]
+        num_cols = [*cfg["features"], *target_cols]
         sub[num_cols] = sub[num_cols].replace([np.inf, -np.inf], np.nan)
         sub = sub.dropna(subset=num_cols).reset_index(drop=True)
         datasets[task_name] = sub

@@ -4,12 +4,26 @@
   "regime_label": "Directional_Trending",
   "model_family": "xgboost",
   "optimizer": "optuna_tpe",
-  "n_trials": 30,
+  "training_strategy": {
+    "use_soft_weights": true,
+    "weight_floor": 0.15,
+    "n_cv_folds": 3,
+    "cv_method": "purged_expanding_date_walk_forward",
+    "use_log_vol_ratio": false
+  },
+  "n_trials": 25,
   "random_seed": 42,
-  "created_at_utc": "2026-12-21T16:38:05.967343+00:00",
+  "created_at_utc": "2026-12-22T15:42:06.640443+00:00",
   "detector_model_version": "gmm_k3_full_logvol_yj_pruned5_hyst2",
   "target_column": "target_next_day_log_return",
+  "model_target_column": "target_next_day_log_return",
+  "anchor_column": null,
   "target_description": "Next-day stock log return: ln(C_{t+1}/C_t)",
+  "target_scaler": {
+    "method": "zscore",
+    "mean": 0.0006225535060478347,
+    "std": 0.026501325365761826
+  },
   "feature_columns": [
     "nifty_log_return",
     "nifty_return_lag_1d",
@@ -35,6 +49,8 @@
     "vix_close_lag_2d",
     "vix_close_lag_5d"
   ],
+  "train_fit_rows": 81371,
+  "train_fit_dates": 1711,
   "split_bounds": {
     "train": {
       "n_rows": 28173,
@@ -55,45 +71,82 @@
       "end_date": "09-12-2026"
     }
   },
-  "best_trial_number": 21,
+  "best_trial_number": 24,
+  "best_cv_rmse": 0.028868645306485863,
   "best_params": {
-    "n_estimators": 125,
-    "max_depth": 8,
-    "learning_rate": 0.12701882259219133,
-    "subsample": 0.7182010936384846,
-    "colsample_bytree": 0.8517361981426348,
-    "min_child_weight": 9,
-    "reg_alpha": 0.017681232804535426,
-    "reg_lambda": 0.00046215270494906615,
-    "gamma": 1.7768353321117498
+    "n_estimators": 50,
+    "max_depth": 4,
+    "learning_rate": 0.014025448096818492,
+    "subsample": 0.6020404830919824,
+    "colsample_bytree": 0.6370646784866094,
+    "min_child_weight": 17,
+    "reg_alpha": 0.00041149410494302556,
+    "reg_lambda": 96.0220690204207,
+    "gamma": 0.13613215809272866
+  },
+  "train_metrics": {
+    "rmse": 0.027311304852695933,
+    "mae": 0.01544130135533681,
+    "r2": 0.021069388785393994,
+    "directional_accuracy": 0.5513789798743478
   },
   "val_metrics": {
-    "rmse": 0.022106581451792978,
-    "mae": 0.011824020829787679,
-    "r2": -0.005577568986209203,
-    "directional_accuracy": 0.5587878787878788
+    "rmse": 0.022121869553322307,
+    "mae": 0.01184252004090545,
+    "r2": -0.006968891098506624,
+    "directional_accuracy": 0.5464646464646464
   },
   "test_metrics": {
-    "rmse": 0.02146375776355429,
-    "mae": 0.014560714787600335,
-    "r2": -0.0003253862376537686,
-    "directional_accuracy": 0.5012244897959184
+    "rmse": 0.02152473270023137,
+    "mae": 0.014614863805446158,
+    "r2": -0.006016972559313993,
+    "directional_accuracy": 0.49
   },
-  "global_baseline_on_same_slice": {
+  "val_diagnostics": {
+    "pred_std": 0.0003882907708189174,
+    "true_std": 0.02204518766227889,
+    "pred_std_ratio": 0.017613402832733174,
+    "n_unique_preds": 54,
+    "is_collapsed": false
+  },
+  "test_diagnostics": {
+    "pred_std": 0.0011052487468575436,
+    "true_std": 0.02146026660981893,
+    "pred_std_ratio": 0.05150209766507971,
+    "n_unique_preds": 136,
+    "is_collapsed": false
+  },
+  "n_collapsed_trials": 0,
+  "constant_train_mean_baseline": {
     "val_metrics": {
-      "rmse": 0.022133522745723323,
-      "mae": 0.011849305240505032,
-      "r2": -0.008030057550254988,
+      "rmse": 0.02210875603033136,
+      "mae": 0.011825893765874063,
+      "r2": -0.0057754118734867355,
       "directional_accuracy": 0.5587878787878788
     },
     "test_metrics": {
-      "rmse": 0.021460345072296005,
-      "mae": 0.01455316081831188,
-      "r2": -7.3123621375792425e-06,
+      "rmse": 0.021463255228100473,
+      "mae": 0.014559812913283475,
+      "r2": -0.0002785451306512865,
       "directional_accuracy": 0.5012244897959184
     }
   },
-  "val_rmse_improvement_vs_global_pct": 0.1217,
-  "test_rmse_improvement_vs_global_pct": -0.0159,
-  "study_duration_sec": 4.95
+  "persistence_baseline": null,
+  "global_baseline_on_same_slice": {
+    "val_metrics": {
+      "rmse": 0.022117507939384665,
+      "mae": 0.011835245974792023,
+      "r2": -0.006571856248559715,
+      "directional_accuracy": 0.5587878787878788
+    },
+    "test_metrics": {
+      "rmse": 0.02146673966907939,
+      "mae": 0.014569866091611679,
+      "r2": -0.0006033508914364827,
+      "directional_accuracy": 0.4893877551020408
+    }
+  },
+  "val_rmse_improvement_vs_global_pct": -0.0197,
+  "test_rmse_improvement_vs_global_pct": -0.2702,
+  "study_duration_sec": 32.16
 }
